@@ -14,3 +14,10 @@ Newest at the bottom. Add a row whenever something is decided.
 | 8 | 2026-11-28 | Generic controller drawing, inputs labelled by index/position | Keep it original; no console brand symbols. |
 | 9 | 2026-11-28 | Duck game is Phase 5, on `<canvas>`, same theme | Tester first. The game reuses the same gamepad module. |
 | 10 | 2026-11-28 | Vitest for unit tests of pure logic | Same config as Vite; like JUnit for the state module. |
+| 11 | 2026-11-28 | Added `--fs-h1: 24px` token for the page title | The theme had no title size and colours/fonts must come from variables. |
+| 12 | 2026-11-28 | Watcher also polls `getGamepads()` every 250ms while nothing is connected | `gamepadconnected` does not always fire (e.g. pad already unlocked after a hot reload). |
+| 13 | 2026-11-28 | Radial dead zone 0.15, rescaled so the knob starts smoothly at its edge | No jitter at rest, no jump when leaving the dead zone. |
+| 14 | 2026-11-28 | Drift hint: stick steady (±0.05) between 0.15 and 0.5 for 2s | Simple rule from 03-gamepad-api.md; "steady" avoids flagging a stick that is being moved. Holding a stick half-way still triggers it, hence "possible". |
+| 15 | 2026-11-28 | Only Home can be skipped; skipped inputs leave the total (19 → 18) | Many pads have no usable Home button in the browser. |
+| 16 | 2026-11-28 | Progress kept in `sessionStorage` (per tab) | Survives reloads while testing; a new tab starts fresh. |
+| 17 | 2026-11-28 | Rumble button shown only if `vibrationActuator.playEffect` exists; hidden if the effect fails | Matches Phase 3 "vibrates or is hidden". |

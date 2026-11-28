@@ -13,8 +13,13 @@ const fakePad = (index: number, connected = true, mapping: GamepadMappingType = 
 describe('watcher helpers', () => {
   it('summarises a pad for the status bar', () => {
     const info = toPadInfo(fakePad(0));
-    expect(info).toEqual({ index: 0, id: 'Pad 0', mapping: 'standard', buttons: 17, axes: 4 });
+    expect(info).toEqual({ index: 0, id: 'Pad 0', mapping: 'standard', buttons: 17, axes: 4, canRumble: false });
     expect(describePad(info)).toBe('standard · 17 btn, 4 axes');
+  });
+
+  it('reports rumble support when the pad has a vibration actuator', () => {
+    const pad = { ...fakePad(0), vibrationActuator: { playEffect: () => Promise.resolve('complete') } };
+    expect(toPadInfo(pad as never).canRumble).toBe(true);
   });
 
   it('labels an empty mapping as non-standard', () => {

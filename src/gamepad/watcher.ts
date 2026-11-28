@@ -12,6 +12,8 @@ export interface PadInfo {
   mapping: string; // "standard" or "" (non-standard)
   buttons: number;
   axes: number;
+  /** True when the browser exposes rumble for this pad. */
+  canRumble: boolean;
 }
 
 export interface WatcherListener {
@@ -22,7 +24,10 @@ export interface WatcherListener {
 }
 
 /** Minimal shape of a Gamepad that we read. Lets tests pass plain objects. */
-type PadLike = Pick<Gamepad, 'index' | 'id' | 'mapping' | 'buttons' | 'axes' | 'connected'>;
+type PadLike = Pick<Gamepad, 'index' | 'id' | 'mapping' | 'buttons' | 'axes' | 'connected'> & {
+  // Typed as always present, but missing in some browsers / for some pads.
+  vibrationActuator?: GamepadHapticActuator | null;
+};
 
 export function toPadInfo(pad: PadLike): PadInfo {
   return {
@@ -31,6 +36,7 @@ export function toPadInfo(pad: PadLike): PadInfo {
     mapping: pad.mapping,
     buttons: pad.buttons.length,
     axes: pad.axes.length,
+    canRumble: typeof pad.vibrationActuator?.playEffect === 'function',
   };
 }
 
@@ -57,8 +63,15 @@ export function firstConnected(pads: readonly (PadLike | null)[]): PadLike | nul
 // reliable (e.g. after a hot reload the pad is already unlocked, so no new event fires).
 const IDLE_POLL_MS = 250;
 
-/** Starts watching. Returns a stop function (like closing a resource). */
-export function startWatcher(listener: WatcherListener): () => void {
+export interface Watcher {
+  /** Short dual rumble on the active pad. Resolves false if it could not play. */
+  rumble(): Promise<boolean>;
+  /** Stop listening (like closing a resource). */
+  stop(): void;
+}
+
+/** Starts watching. */
+export function startWatcher(listener: WatcherListener): Watcher {
   let active: number | null = null;
 
   const read = (): readonly (Gamepad | null)[] =>
@@ -104,10 +117,28 @@ export function startWatcher(listener: WatcherListener): () => void {
   };
   raf = requestAnimationFrame(frame);
 
-  return () => {
-    window.removeEventListener('gamepadconnected', onConnected);
-    window.removeEventListener('gamepaddisconnected', onDisconnected);
-    window.clearInterval(timer);
-    cancelAnimationFrame(raf);
+  return {
+    async rumble() {
+      if (active === null) return false;
+      const pad = read()[active] as PadLike | null | undefined;
+      const actuator = pad?.vibrationActuator;
+      if (typeof actuator?.playEffect !== 'function') return false;
+      try {
+        const result = await actuator.playEffect('dual-rumble', {
+          duration: 300,
+          strongMagnitude: 1,
+          weakMagnitude: 0.5,
+        });
+        return result === 'complete';
+      } catch {
+        return false; // e.g. effect type not supported by this pad
+      }
+    },
+    stop() {
+      window.removeEventListener('gamepadconnected', onConnected);
+      window.removeEventListener('gamepaddisconnected', onDisconnected);
+      window.clearInterval(timer);
+      cancelAnimationFrame(raf);
+    },
   };
 }
