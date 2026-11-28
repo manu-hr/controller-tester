@@ -1,0 +1,25 @@
+/* Component styles. Use only variables from theme.css.
+   Starter rules for the controller states, taken from the approved preview.
+   Layout, status bar, checklist and buttons: see docs/02-theme.md. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+
+/* Controller diagram states: .k = one input; .on = held now; .ok = verified */
+.pad .body { fill: var(--shell); stroke: var(--line); stroke-width: 2; }
+.pad .k > * { fill: var(--idle); stroke: var(--line); stroke-width: 2;
+  transition: fill var(--dur-press) ease-out, stroke var(--dur-press) ease-out; }
+.pad .k.ok > * { fill: color-mix(in srgb, var(--ok) 30%, var(--idle)); stroke: var(--ok); }
+.pad .k.on > * { fill: var(--pressed); stroke: var(--pressed); filter: var(--glow-filter); }
+.pad .k .lvl { fill: var(--pressed); stroke: none; filter: none; }   /* L2/R2 pressure fill */
+.pad .k .knob { fill: var(--shell); stroke: var(--line); }            /* stick cap */
+.pad .k.ok .knob { stroke: var(--ok); }
+.pad .k.on .knob { fill: var(--pressed); }
+.pad text { fill: var(--muted); font: 12px var(--font-body); pointer-events: none; }
+.pad .k.on { animation: pop var(--dur-press) ease-out; transform-box: fill-box; transform-origin: center; }
+
+@keyframes pop { 40% { transform: scale(var(--pop-scale)); } }
+@keyframes beat { 50% { opacity: 0.55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

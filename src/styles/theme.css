@@ -1,0 +1,53 @@
+/* Console dashboard theme (chosen 2026-11-28).
+   Every component reads ONLY these variables, so a second theme is just
+   another class with the same variable names. Fonts are linked in index.html. */
+.theme-dash {
+  /* Colour */
+  --bg: #0e1116;          /* page background, graphite */
+  --surface: #161b22;     /* panels, status bar */
+  --shell: #1d242e;       /* controller body */
+  --ink: #e8edf3;         /* main text */
+  --muted: #93a1b2;       /* secondary text, labels */
+  --line: #2a3340;        /* borders */
+  --idle: #222a35;        /* "waiting" button fill */
+  --accent: #4c8dff;      /* electric blue: focus, primary, progress start */
+  --accent2: #4c8dff;
+  --on-accent: #0e1116;   /* text on accent/pressed fills */
+  --pressed: #ffb547;     /* amber: held right now */
+  --ok: #3ddc97;          /* mint: verified */
+
+  /* Effects */
+  --glow-pressed: 0 0 14px 2px rgba(255, 181, 71, 0.55);
+  --glow-ok: 0 0 12px rgba(61, 220, 151, 0.5);
+  --glow-filter: drop-shadow(0 0 8px rgba(255, 181, 71, 0.7)); /* for SVG */
+
+  /* Shape */
+  --radius: 14px;         /* panels */
+  --btn-radius: 10px;     /* buttons, chips */
+  --dot-radius: 50%;      /* status light */
+
+  /* Type */
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --fs-h2: 18px;
+  --fs-label: 14px;
+  --fs-body: 15px;
+  --fs-small: 14px;
+  --fs-chip: 12px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+
+  /* Motion */
+  --dur-press: 120ms;
+  --dur-verify: 400ms;
+  --pop-scale: 1.06;
+
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
