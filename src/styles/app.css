@@ -9,20 +9,22 @@ body { margin: 0; min-height: 100vh; font-size: var(--fs-body); line-height: 1.5
 
 /* Page shell: max 1240px, side padding max(5vw, 16px) */
 .shell { max-width: 1240px; margin: 0 auto; padding: var(--space-4) max(5vw, 16px);
-  display: grid; gap: var(--space-3); }
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .intro h1 { margin: 0; font: 600 var(--fs-h1) var(--font-display); }
 .intro p { margin: var(--space-1) 0 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: var(--space-3); }
 
 /* Status bar */
-.status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
-  min-height: 44px; }
+.status { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
+  min-height: 28px; }
 .status .dot { width: 10px; height: 10px; flex: none; border-radius: var(--dot-radius);
   background: var(--muted); animation: beat 2s ease-out infinite; }
 .status.is-connected .dot { background: var(--ok); box-shadow: var(--glow-ok); }
 .status-title { font-weight: 600; }
-.status-name { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+/* contain: long gamepad ids must not widen the page; they get an ellipsis instead */
+.status-name { flex: 1 1 12rem; min-width: 0; max-width: 100%; contain: inline-size; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; }
 .status-meta { font-size: var(--fs-small); }
 
@@ -42,7 +44,59 @@ body { margin: 0; min-height: 100vh; font-size: var(--fs-body); line-height: 1.5
 .tips strong { color: var(--ink); font-weight: 600; }
 .tips li { color: var(--muted); }
 
-.stage { text-align: center; }
+/* Progress: blue to mint, grows over 400ms */
+.progress { display: flex; align-items: center; gap: var(--space-3); }
+.bar { flex: 1; height: 8px; border-radius: var(--btn-radius); background: var(--idle); overflow: hidden; }
+.bar .fill { display: block; height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  transition: width var(--dur-verify) ease-out; }
+.count { font: 600 var(--fs-label) var(--font-display); white-space: nowrap; }
+
+/* Stage: diagram ~60% + checklist; stacked on phones */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+@media (min-width: 900px) {
+  .stage { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .diagram { position: sticky; top: var(--space-3); }
+}
+.pad-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.legend { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex;
+  flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-small); color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: var(--space-2); }
+.legend .sw { width: 14px; height: 14px; border-radius: var(--dot-radius);
+  background: var(--idle); border: 2px solid var(--line); }
+.legend .on .sw { background: var(--pressed); border-color: var(--pressed); box-shadow: var(--glow-pressed); }
+.legend .ok .sw { background: color-mix(in srgb, var(--ok) 30%, var(--idle)); border-color: var(--ok); }
+@media (max-width: 599px) {
+  .legend { flex-direction: column; align-items: flex-start; }
+}
+
+/* Checklist */
+.checklist h2 { margin: 0; font: 600 var(--fs-h2) var(--font-display); }
+.done { margin: 0; }
+.done.show { margin-top: var(--space-2); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--ok); border-radius: var(--btn-radius); color: var(--ok); font-weight: 600; }
+.rows { list-style: none; margin: var(--space-3) 0; padding: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center;
+  gap: var(--space-2); min-height: 44px; border-bottom: 1px solid var(--line);
+  font-size: var(--fs-label); }
+.row:last-child { border-bottom: 0; }
+.row .src, .row .val { font-size: var(--fs-chip); font-variant-numeric: tabular-nums; }
+.row .val { min-width: 0; text-align: right; }
+.chip { min-width: 76px; padding: 2px var(--space-2); text-align: center; font-size: var(--fs-chip);
+  font-weight: 600; border: 1px solid var(--line); border-radius: var(--btn-radius); color: var(--muted);
+  transition: background var(--dur-press) ease-out, color var(--dur-press) ease-out; }
+.row.on .chip { background: var(--pressed); border-color: var(--pressed); color: var(--on-accent);
+  box-shadow: var(--glow-pressed); }
+.row.ok .chip { color: var(--ok); border-color: var(--ok); }
+.row.na { opacity: 0.6; }
+.pad .k.na { opacity: 0.4; }
+
+.btn { min-height: 44px; padding: 0 var(--space-3); font: 500 var(--fs-label) var(--font-body);
+  color: var(--ink); background: transparent; border: 1px solid var(--line);
+  border-radius: var(--btn-radius); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
 
 /* Controller diagram states: .k = one input; .on = held now; .ok = verified */
 .pad .body { fill: var(--shell); stroke: var(--line); stroke-width: 2; }

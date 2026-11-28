@@ -75,6 +75,14 @@ Show these on the "Not detected?" panel.
 6. Unplug other controllers so the right one is index 0, or let the user pick from a dropdown when more than one is connected.
 7. Page must be served over `http://localhost` or `https://` (Vite dev server and GitHub Pages both are). Opening the HTML file directly with `file://` may not work.
 
+## Observed with the Ant GP400 (2026-11-28, Chrome on macOS)
+| Connection | macOS / browser name | Detected by the page? |
+|---|---|---|
+| Wired (USB-C) | "DualShock 4 Wireless Controller" | Yes |
+| Bluetooth | "Pro Controller" (Switch-style mode) | No, in Chrome |
+
+Next to try for Bluetooth: open the page in Safari (it reads Switch-style pads through the macOS GameController framework), or pair the pad in a different mode (see the GP400 manual).
+
 ## Browser support summary
 | Browser (macOS) | Status |
 |---|---|

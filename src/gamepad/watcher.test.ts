@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describePad, firstConnected, toPadInfo } from './watcher';
+import { describePad, firstConnected, toPadInfo, toSnapshot } from './watcher';
 
 const fakePad = (index: number, connected = true, mapping: GamepadMappingType = 'standard') => ({
   index,
@@ -24,5 +24,15 @@ describe('watcher helpers', () => {
   it('picks the first connected pad, skipping empty and disconnected slots', () => {
     expect(firstConnected([null, fakePad(1, false), fakePad(2)])?.index).toBe(2);
     expect(firstConnected([null, null])).toBeNull();
+  });
+});
+
+describe('toSnapshot', () => {
+  it('copies button values and axes', () => {
+    const s = toSnapshot({
+      buttons: [{ pressed: true, touched: true, value: 1 }] as unknown as Gamepad['buttons'],
+      axes: [0.5, -0.5],
+    });
+    expect(s).toEqual({ buttons: [{ pressed: true, value: 1 }], axes: [0.5, -0.5] });
   });
 });

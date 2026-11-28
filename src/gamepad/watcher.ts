@@ -1,8 +1,9 @@
-// Detects connect/disconnect. No DOM code here: only `window` events and `navigator`.
-// Phase 2 adds the requestAnimationFrame loop that emits a snapshot per frame.
+// Detects connect/disconnect and polls navigator.getGamepads() every frame.
+// No DOM code here: only `window` events, timers and `navigator`.
 //
 // Java comparison: this is an input adapter. It owns the "driver" (navigator.getGamepads)
 // and calls back into listeners, like an ApplicationEventPublisher with two event types.
+import type { Snapshot } from './state';
 
 /** What the status bar needs to know about a connected pad. */
 export interface PadInfo {
@@ -16,6 +17,8 @@ export interface PadInfo {
 export interface WatcherListener {
   onConnect(pad: PadInfo): void;
   onDisconnect(): void;
+  /** Called every animation frame (~60/s) while a pad is connected. */
+  onFrame(snapshot: Snapshot): void;
 }
 
 /** Minimal shape of a Gamepad that we read. Lets tests pass plain objects. */
@@ -28,6 +31,14 @@ export function toPadInfo(pad: PadLike): PadInfo {
     mapping: pad.mapping,
     buttons: pad.buttons.length,
     axes: pad.axes.length,
+  };
+}
+
+/** Copy the values we need, so the rest of the app never holds a live Gamepad. */
+export function toSnapshot(pad: Pick<Gamepad, 'buttons' | 'axes'>): Snapshot {
+  return {
+    buttons: Array.from(pad.buttons, (b) => ({ pressed: b.pressed, value: b.value })),
+    axes: Array.from(pad.axes),
   };
 }
 
@@ -82,9 +93,21 @@ export function startWatcher(listener: WatcherListener): () => void {
   const timer = window.setInterval(check, IDLE_POLL_MS);
   check(); // already unlocked in this tab?
 
+  // Poll, don't wait for events: Chrome only refreshes values in a fresh getGamepads() call.
+  let raf = 0;
+  const frame = (): void => {
+    if (active !== null) {
+      const pad = read()[active];
+      if (pad?.connected) listener.onFrame(toSnapshot(pad));
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+
   return () => {
     window.removeEventListener('gamepadconnected', onConnected);
     window.removeEventListener('gamepaddisconnected', onDisconnected);
     window.clearInterval(timer);
+    cancelAnimationFrame(raf);
   };
 }
