@@ -29,6 +29,7 @@
   /* Type */
   --font-display: "Sora", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --fs-h1: 24px;          /* page title */
   --fs-h2: 18px;
   --fs-label: 14px;
   --fs-body: 15px;

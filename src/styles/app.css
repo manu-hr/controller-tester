@@ -2,7 +2,47 @@
    Starter rules for the controller states, taken from the approved preview.
    Layout, status bar, checklist and buttons: see docs/02-theme.md. */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+body { margin: 0; min-height: 100vh; font-size: var(--fs-body); line-height: 1.5; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--muted); }
+
+/* Page shell: max 1240px, side padding max(5vw, 16px) */
+.shell { max-width: 1240px; margin: 0 auto; padding: var(--space-4) max(5vw, 16px);
+  display: grid; gap: var(--space-3); }
+.intro h1 { margin: 0; font: 600 var(--fs-h1) var(--font-display); }
+.intro p { margin: var(--space-1) 0 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: var(--space-3); }
+
+/* Status bar */
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
+  min-height: 44px; }
+.status .dot { width: 10px; height: 10px; flex: none; border-radius: var(--dot-radius);
+  background: var(--muted); animation: beat 2s ease-out infinite; }
+.status.is-connected .dot { background: var(--ok); box-shadow: var(--glow-ok); }
+.status-title { font-weight: 600; }
+.status-name { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.status-meta { font-size: var(--fs-small); }
+
+/* Connect screen */
+.connect { display: grid; justify-items: center; text-align: center; gap: var(--space-2);
+  padding: var(--space-4) var(--space-3); }
+.connect h2 { margin: var(--space-2) 0 0; font: 600 var(--fs-h2) var(--font-display); }
+.connect p { margin: 0; max-width: 46ch; }
+.pad-outline { width: min(320px, 100%); height: auto; fill: none; stroke: var(--accent);
+  stroke-width: 3; animation: beat 2s ease-out infinite; }
+.tips { width: 100%; max-width: 640px; margin-top: var(--space-3); text-align: left;
+  border: 1px solid var(--line); border-radius: var(--btn-radius); }
+.tips summary { min-height: 44px; display: flex; align-items: center; padding: 0 var(--space-3);
+  cursor: pointer; font-weight: 500; border-radius: var(--btn-radius); }
+.tips ol { margin: 0; padding: 0 var(--space-3) var(--space-3) var(--space-4);
+  display: grid; gap: var(--space-2); font-size: var(--fs-small); }
+.tips strong { color: var(--ink); font-weight: 600; }
+.tips li { color: var(--muted); }
+
+.stage { text-align: center; }
 
 /* Controller diagram states: .k = one input; .on = held now; .ok = verified */
 .pad .body { fill: var(--shell); stroke: var(--line); stroke-width: 2; }
