@@ -63,9 +63,18 @@ export function firstConnected(pads: readonly (PadLike | null)[]): PadLike | nul
 // reliable (e.g. after a hot reload the pad is already unlocked, so no new event fires).
 const IDLE_POLL_MS = 250;
 
+export interface RumbleEffect {
+  duration: number; // ms
+  strong: number; // 0..1, low-frequency motor
+  weak: number; // 0..1, high-frequency motor
+}
+
+/** The "Test rumble" effect from docs/03-gamepad-api.md. */
+export const TEST_RUMBLE: RumbleEffect = { duration: 300, strong: 1, weak: 0.5 };
+
 export interface Watcher {
-  /** Short dual rumble on the active pad. Resolves false if it could not play. */
-  rumble(): Promise<boolean>;
+  /** Dual rumble on the active pad. Resolves false if it could not play. */
+  rumble(effect?: RumbleEffect): Promise<boolean>;
   /** Stop listening (like closing a resource). */
   stop(): void;
 }
@@ -118,16 +127,16 @@ export function startWatcher(listener: WatcherListener): Watcher {
   raf = requestAnimationFrame(frame);
 
   return {
-    async rumble() {
+    async rumble(effect = TEST_RUMBLE) {
       if (active === null) return false;
       const pad = read()[active] as PadLike | null | undefined;
       const actuator = pad?.vibrationActuator;
       if (typeof actuator?.playEffect !== 'function') return false;
       try {
         const result = await actuator.playEffect('dual-rumble', {
-          duration: 300,
-          strongMagnitude: 1,
-          weakMagnitude: 0.5,
+          duration: effect.duration,
+          strongMagnitude: effect.strong,
+          weakMagnitude: effect.weak,
         });
         return result === 'complete';
       } catch {

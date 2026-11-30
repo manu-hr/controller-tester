@@ -25,8 +25,12 @@ controller-tester/
     ├── ui/
     │   ├── connectScreen.ts  "Press any button" + tips
     │   ├── controllerSvg.ts  the SVG markup string
-    │   └── testerView.ts     status bar, diagram, checklist, reset
-    └── game/               Phase 5 duck game (empty for now)
+    │   ├── testerView.ts     status bar, diagram, checklist, reset, raw values
+    │   ├── session.ts        checklist progress in sessionStorage
+    │   ├── tabs.ts           Test / Play switch (#play in the URL)
+    │   └── gameView.ts       duck game canvas, score bar, best score (localStorage)
+    └── game/               NO DOM CODE HERE
+        └── engine.ts       duck game rules: tick(state, input, dt, rng) -> new state
 ```
 
 ## Data flow (one frame)

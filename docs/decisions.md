@@ -21,3 +21,8 @@ Newest at the bottom. Add a row whenever something is decided.
 | 15 | 2026-11-28 | Only Home can be skipped; skipped inputs leave the total (19 → 18) | Many pads have no usable Home button in the browser. |
 | 16 | 2026-11-28 | Progress kept in `sessionStorage` (per tab) | Survives reloads while testing; a new tab starts fresh. |
 | 17 | 2026-11-28 | Rumble button shown only if `vibrationActuator.playEffect` exists; hidden if the effect fails | Matches Phase 3 "vibrates or is hidden". |
+| 18 | 2026-11-30 | Game rules in `src/game/engine.ts` (pure, tested); canvas drawing in `src/ui/gameView.ts` | Keeps the "only `src/ui/` touches the DOM" rule; same split as state.ts / testerView.ts. |
+| 19 | 2026-11-30 | One watcher feeds whichever view is open; the game pauses when Play is hidden or the pad disconnects | No frames reach the game, so its clock stops; frame gaps are capped at 50ms. |
+| 20 | 2026-11-30 | Game canvas colours read from the theme's CSS variables at runtime | No new colours; sky = `--accent`, hit = `--pressed`, score = `--ok`. |
+| 21 | 2026-11-30 | Shoot fires once per pull (rising edge); round restart locked for 1s after it ends | Holding R2 must not machine-gun or instantly restart. |
+| 22 | 2026-11-30 | Light rumble (90ms) on hit when the pad supports it | Optional Phase 5 item; reuses the watcher's rumble. |
