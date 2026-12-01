@@ -51,7 +51,7 @@ Each phase ends with something that runs. Do them in order. Tick acceptance crit
 - [ ] Rumble button vibrates the GP400 in Chrome, or is hidden.
 - [ ] With "Reduce motion" turned on in macOS settings, nothing animates.
 
-## Phase 4: Deploy
+## Phase 4: Deploy (workflow added; verify the public URL)
 - GitHub Actions workflow builds and publishes to GitHub Pages on push to `main` (06-setup-and-deploy.md).
 - Set `base` in `vite.config.ts` if needed.
 

@@ -26,3 +26,4 @@ Newest at the bottom. Add a row whenever something is decided.
 | 20 | 2026-11-30 | Game canvas colours read from the theme's CSS variables at runtime | No new colours; sky = `--accent`, hit = `--pressed`, score = `--ok`. |
 | 21 | 2026-11-30 | Shoot fires once per pull (rising edge); round restart locked for 1s after it ends | Holding R2 must not machine-gun or instantly restart. |
 | 22 | 2026-11-30 | Light rumble (90ms) on hit when the pad supports it | Optional Phase 5 item; reuses the watcher's rumble. |
+| 23 | 2026-12-01 | Deploy workflow runs `npm test` before `build`; keep `base: './'` | Broken tests never reach Pages; built asset paths are relative so the `/controller-tester/` sub-path works. |
